@@ -4,6 +4,17 @@ A collection of reusable skills for AI coding and engineering agents (such as An
 
 ## Available Skills
 
+### [`cad-3d-html-review`](skills/cad-3d-html-review/SKILL.md)
+
+End-to-end **FreeCAD 3D mechanical CAD generation**, automated **3D interference verification (`0.00 mm³`)**, and **standalone Adobe-3D-PDF-style interactive HTML engineering drawing export** directly from `.step` or `.FCStd` models.
+
+- **Exact-STEP Matte Fidelity (`scripts/tessellate_fcstd.py`)**:
+  - Extracts 1-to-1 unmodified STEP product geometry via FreeCAD headless (`Import.insert`) with **matte Lambertian CAD shading** (no artificial gloss or altered finishes).
+  - Supports both rich custom metadata (`partNotes` / `groups` per `references/manifest_schema.md`) and zero-config automatic part discovery with mass/bounding-box extraction.
+- **Self-Contained 3D HTML Viewer (`scripts/build_3d_html_viewer.py` + `resources/viewer_template.html`)**:
+  - Gzip-compresses binary Float32/Uint32 meshes into a single `.html` file that opens directly in any browser via `file:///` (no local server required).
+  - Features click-to-inspect **Part Characteristics & Callouts**, left **Assembly Tree & BOM mass rollup**, per-part visibility toggles, **X-Ray Housing** (with click-through to internal parts), **Live Explode Slider (`0%–100%`)**, **Wireframe**, **Spin**, and one-click standard views (`Iso`, `Front`, `Rear`, `Internal`, `Top`, `Right`, `Reset`).
+
 ### [`schematic-review`](skills/schematic-review/SKILL.md) (`/schematic-review`)
 
 End-to-end hardware schematic design review for **KiCad 6/7/8/9+ (`.kicad_sch` hierarchies)** with a **PDF fallback mode** when KiCad source files are unavailable.
@@ -30,6 +41,7 @@ Clone this repository and copy (or symlink/junction) the desired skill folder in
 ```powershell
 git clone https://github.com/ngu25/agent-skills.git C:\Projects\agent-skills
 cmd /c mklink /J "$env:USERPROFILE\.gemini\config\skills\schematic-review" "C:\Projects\agent-skills\skills\schematic-review"
+cmd /c mklink /J "$env:USERPROFILE\.gemini\config\skills\cad-3d-html-review" "C:\Projects\agent-skills\skills\cad-3d-html-review"
 ```
 
 **macOS / Linux (symlink):**
@@ -37,6 +49,7 @@ cmd /c mklink /J "$env:USERPROFILE\.gemini\config\skills\schematic-review" "C:\P
 git clone https://github.com/ngu25/agent-skills.git ~/agent-skills
 mkdir -p ~/.gemini/config/skills
 ln -s ~/agent-skills/skills/schematic-review ~/.gemini/config/skills/schematic-review
+ln -s ~/agent-skills/skills/cad-3d-html-review ~/.gemini/config/skills/cad-3d-html-review
 ```
 
 ## Usage

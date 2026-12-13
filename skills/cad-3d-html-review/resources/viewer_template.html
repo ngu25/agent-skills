@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>__DOC_TITLE__ — 3D Engineering Drawing Review</title>
+<style>
+  :root {
+    --bg: #0f141b;
+    --panel: #161d27;
+    --panel2: #1c2532;
+    --border: #2a3647;
+    --text: #e6edf5;
+    --muted: #8fa2b7;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+  .app { display: grid; grid-template-rows: 54px 1fr 48px; grid-template-columns: 295px 1fr 335px; width: 100vw; height: 100vh; }
+
+  header {
+    grid-column: 1 / 4; background: #111822; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px;
+  }
+  .title-block { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .badge-pass {
+    background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4);
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.4px; white-space: nowrap;
+  }
+  .title-main { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .view-bar { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .btn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; background: #233042; }
+  .btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #7dd3fc; }
+
+  .sidebar-left { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-right { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .sec-head {
+    padding: 10px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--muted); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tree-tools { display: flex; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tree-tools .btn { font-size: 11px; padding: 4px 7px; flex: 1; text-align: center; }
+  .part-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .part-item {
+    display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px;
+    cursor: pointer; font-size: 12px; border: 1px solid transparent; margin-bottom: 2px;
+  }
+  .part-item:hover { background: var(--panel2); }
+  .part-item.selected { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); }
+  .part-item.hidden-part { opacity: 0.42; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+  .part-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .part-mass { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .eye-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 3px; }
+  .eye-btn:hover { color: #fff; }
+  .mass-footer {
+    padding: 9px 12px; border-top: 1px solid var(--border); background: #121821; font-size: 11px;
+    display: grid; grid-template-columns: 1fr auto; row-gap: 3px;
+  }
+  .mass-footer .tot { font-weight: 700; color: #4ade80; font-size: 12px; padding-top: 3px; border-top: 1px solid var(--border); }
+
+  .viewport-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1e2836 0%, #0e131a 100%); }
+  #canvas-host { width: 100%; height: 100%; display: block; }
+  #loading-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(15, 20, 27, 0.92); z-index: 20; gap: 10px; font-size: 14px; color: var(--accent);
+  }
+  #hover-tip {
+    position: absolute; pointer-events: none; display: none; z-index: 15;
+    background: rgba(15, 22, 32, 0.94); border: 1px solid var(--accent); color: #fff;
+    padding: 5px 9px; border-radius: 6px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .vp-hint {
+    position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: var(--muted);
+    background: rgba(15, 20, 27, 0.72); padding: 4px 9px; border-radius: 5px; pointer-events: none;
+  }
+
+  .inspector-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .insp-empty { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .insp-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .insp-sub {
+    display: inline-block; font-size: 11px; color: #7dd3fc; background: rgba(56,189,248,0.14);
+    border: 1px solid rgba(56,189,248,0.35); padding: 2px 8px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .kv-grid {
+    display: grid; grid-template-columns: 92px 1fr; gap: 6px 8px; font-size: 12px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 12px;
+  }
+  .kv-k { color: var(--muted); font-weight: 600; }
+  .kv-v { color: var(--text); }
+  .feat-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin: 10px 0 6px; }
+  .feat-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .feat-list li {
+    font-size: 12px; line-height: 1.45; color: #d8e2ee; background: #1a2330;
+    border-left: 3px solid var(--accent); padding: 6px 9px; border-radius: 0 6px 6px 0;
+  }
+  .insp-actions { display: flex; gap: 6px; margin-top: 12px; }
+  .insp-actions .btn { flex: 1; text-align: center; }
+
+  footer {
+    grid-column: 1 / 4; background: #111822; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 16px; font-size: 12px;
+  }
+  .explode-ctrl { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 480px; }
+  .explode-ctrl input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .status-pills { display: flex; gap: 12px; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <div>
+        <div class="title-main" id="hdr-title">__DOC_TITLE__</div>
+        <div class="title-sub" id="hdr-sub">__DOC_SUBTITLE__</div>
+      </div>
+      <span class="badge-pass" id="hdr-badge">__DOC_BADGE__</span>
+    </div>
+    <div class="view-bar">
+      <button class="btn" onclick="setView('iso')">Iso</button>
+      <button class="btn" onclick="setView('front')">Front</button>
+      <button class="btn" onclick="setView('rear')">Rear</button>
+      <button class="btn" onclick="setView('internal')">Internal</button>
+      <button class="btn" onclick="setView('top')">Top</button>
+      <button class="btn" onclick="setView('right')">Right</button>
+      <button class="btn" onclick="resetAll()">Reset</button>
+    </div>
+  </header>
+
+  <aside class="sidebar-left">
+    <div class="sec-head"><span id="tree-title">Assembly Tree</span><span style="color:#7dd3fc">Click to Inspect</span></div>
+    <div class="tree-tools">
+      <button class="btn" onclick="showAll()">Show All</button>
+      <button class="btn" id="btn-xray" onclick="toggleXray()">X-Ray</button>
+      <button class="btn" id="btn-wire" onclick="toggleWire()">Wireframe</button>
+      <button class="btn" id="btn-rot" onclick="toggleRotate()">Spin</button>
+    </div>
+    <div class="part-list" id="part-list"></div>
+    <div class="mass-footer" id="mass-footer"></div>
+  </aside>
+
+  <main class="viewport-wrap">
+    <div id="loading-overlay">Decoding embedded 3D CAD meshes...</div>
+    <div id="canvas-host"></div>
+    <div id="hover-tip"></div>
+    <div class="vp-hint">Left-Drag: Orbit &nbsp;|&nbsp; Right-Drag: Pan &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp; Click Part: Inspect Characteristics</div>
+  </main>
+
+  <aside class="sidebar-right">
+    <div class="sec-head"><span>Part Characteristics &amp; Callouts</span></div>
+    <div class="inspector-body" id="inspector">
+      <div class="insp-empty">
+        <p style="margin-bottom:10px;color:#fff;font-weight:600;">Interactive 3D Engineering Drawing</p>
+        <p style="margin-bottom:10px;">Click any component in the 3D model or in the Assembly Tree on the left to highlight it and inspect its material, mass, dimensions, tolerances, and engineering characteristics.</p>
+        <ul class="feat-list">
+          <li>Drag the <b>Explode</b> slider below to separate stacked layers and inspect internal fitment.</li>
+          <li>Click <b>X-Ray</b> to make outer housings translucent and verify internal clearances.</li>
+          <li>Click <b>Internal</b> to hide outer rear/shell parts for unobstructed PCB &amp; mechanical inspection.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="explode-ctrl">
+      <span style="font-weight:600;white-space:nowrap;">Explode:</span>
+      <input type="range" id="explode-slider" min="0" max="100" value="0" oninput="setExplode(this.value)" />
+      <span id="explode-val" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;">0%</span>
+    </div>
+    <div class="status-pills" id="status-pills">__FOOTER_PILLS__</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const MODEL_GZ_B64 = "__MODEL_GZ_B64__";
+
+let scene, camera, renderer, controls, raycaster, mouse;
+let partsMap = new Map();
+let meshes = [];
+let sceneCenter = new THREE.Vector3(0, 0, 0);
+let sceneRadius = 150;
+let xrayIds = new Set();
+let internalHideIds = new Set();
+let selectedId = null, hoveredId = null;
+let xrayOn = false, wireOn = false, autoRotate = false, explodeFactor = 0.0;
+
+function b64ToUint8(b64) {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function gunzipToJson(b64) {
+  const bytes = b64ToUint8(b64);
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return JSON.parse(await new Response(stream).text());
+}
+
+function initThree() {
+  const host = document.getElementById('canvas-host');
+  scene = new THREE.Scene();
+
+  camera = new THREE.PerspectiveCamera(36, host.clientWidth / host.clientHeight, 0.5, 10000);
+  camera.up.set(0, 0, 1);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.toneMapping = THREE.NoToneMapping;
+  host.appendChild(renderer.domElement);
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+
+  scene.add(new THREE.AmbientLight(0xd8e4f2, 0.72));
+  const key = new THREE.DirectionalLight(0xffffff, 0.95);
+  key.position.set(260, -220, 340);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x9ec5fe, 0.55);
+  fill.position.set(-280, 240, 180);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffe7c2, 0.45);
+  rim.position.set(0, 220, -320);
+  scene.add(rim);
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  let downPt = { x: 0, y: 0 };
+  renderer.domElement.addEventListener('pointerdown', (e) => { downPt = { x: e.clientX, y: e.clientY }; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) < 5 && e.button === 0) pickAt(e);
+  });
+  renderer.domElement.addEventListener('pointermove', onHover);
+  window.addEventListener('resize', () => {
+    camera.aspect = host.clientWidth / host.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(host.clientWidth, host.clientHeight);
+  });
+}
+
+function buildSceneFromData(data) {
+  const listEl = document.getElementById('part-list');
+  listEl.innerHTML = '';
+  document.getElementById('tree-title').textContent = `Assembly Tree (${data.parts.length} Parts)`;
+
+  const fullBox = new THREE.Box3();
+  let totalMass = 0, alMass = 0;
+
+  (data.xrayIds || []).forEach((id) => xrayIds.add(id));
+  (data.internalHideIds || []).forEach((id) => internalHideIds.add(id));
+
+  data.parts.forEach((p) => {
+    const posBuf = b64ToUint8(p.posB64).buffer;
+    const idxBuf = b64ToUint8(p.idxB64).buffer;
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(posBuf), 3));
+    geom.setIndex(new THREE.BufferAttribute(new Uint32Array(idxBuf), 1));
+    geom.computeVertexNormals();
+    geom.computeBoundingBox();
+    fullBox.union(geom.boundingBox);
+
+    const matteOnly = (data.matteOriginal !== false);
+    const isMetal = !matteOnly && /al\s*6061|aluminum|stainless|steel|metal|nickel|brass|copper/i.test(p.meta.material || p.id);
+    const mat = matteOnly
+      ? new THREE.MeshLambertMaterial({
+          color: new THREE.Color(p.color),
+          transparent: (p.opacity ?? 1.0) < 1.0,
+          opacity: p.opacity ?? 1.0,
+          side: THREE.DoubleSide,
+        })
+      : new THREE.MeshStandardMaterial({
+          color: new THREE.Color(p.color),
+          metalness: isMetal ? 0.42 : 0.08,
+          roughness: isMetal ? 0.42 : 0.62,
+          transparent: (p.opacity ?? 1.0) < 1.0,
+          opacity: p.opacity ?? 1.0,
+          side: THREE.DoubleSide,
+        });
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.userData.partId = p.id;
+    scene.add(mesh);
+    meshes.push(mesh);
+
+    const massG = Number(p.meta.mass_g || 0);
+    totalMass += massG;
+    if (/al\s*6061|aluminum|cnc/i.test(p.meta.material || '') && !/2m801|connector/i.test(p.label)) alMass += massG;
+
+    if (xrayIds.has(p.id) || xrayIds.has(p.label)) { xrayIds.add(p.id); }
+    if (internalHideIds.has(p.id) || internalHideIds.has(p.label)) { internalHideIds.add(p.id); }
+    if (!data.xrayIds && /housing|chassis|shell|cover|enclosure|armor/i.test(p.id + ' ' + p.label)) xrayIds.add(p.id);
+    if (!data.internalHideIds && /rear_chassis|armor|back_cover|rear_housing/i.test(p.id + ' ' + p.label)) internalHideIds.add(p.id);
+
+    const explodeVec = Array.isArray(p.explodeVec) ? p.explodeVec : [0, 0, Number(p.explodeZ || 0)];
+    const rec = { ...p, explodeVec, mesh, origColor: new THREE.Color(p.color), visible: true };
+    partsMap.set(p.id, rec);
+
+    const item = document.createElement('div');
+    item.className = 'part-item';
+    item.id = 'tree-' + p.id;
+    item.innerHTML = `
+      <span class="swatch" style="background:${p.color}"></span>
+      <span class="part-name" title="${p.label}">${p.label}</span>
+      <span class="part-mass">${massG > 0 ? massG.toFixed(1) + 'g' : ''}</span>
+      <button class="eye-btn" title="Toggle Visibility" onclick="event.stopPropagation();togglePartVis('${p.id}')">&#128065;</button>
+    `;
+    item.onclick = () => selectPart(p.id);
+    listEl.appendChild(item);
+  });
+
+  // Safety fallback: if explicit xrayIds/internalHideIds matched no part IDs, auto-detect by label
+  const matchedXray = Array.from(partsMap.keys()).filter((id) => xrayIds.has(id));
+  if (matchedXray.length === 0) {
+    partsMap.forEach((p, id) => { if (/housing|chassis|shell|armor/i.test(id + ' ' + p.label)) xrayIds.add(id); });
+  }
+  const matchedInt = Array.from(partsMap.keys()).filter((id) => internalHideIds.has(id));
+  if (matchedInt.length === 0) {
+    partsMap.forEach((p, id) => { if (/rear_conduction_chassis|rear_chassis|armor/i.test(id + ' ' + p.label)) internalHideIds.add(id); });
+  }
+
+  const sphere = new THREE.Sphere();
+  fullBox.getBoundingSphere(sphere);
+  sceneCenter.copy(sphere.center);
+  sceneRadius = Math.max(sphere.radius, 50);
+
+  const footerEl = document.getElementById('mass-footer');
+  if (data.massSummary && data.massSummary.length) {
+    footerEl.innerHTML = data.massSummary.map((r) =>
+      `<span class="${r.total ? 'tot' : ''}">${r.label}</span><span class="${r.total ? 'tot' : ''}">${r.value}</span>`
+    ).join('');
+  } else {
+    footerEl.innerHTML = `
+      <span>Milled Aluminum Parts</span><span>${alMass.toFixed(1)} g</span>
+      <span>Other Subsystems</span><span>${Math.max(0, totalMass - alMass).toFixed(1)} g</span>
+      <span class="tot">Total Assembly Mass</span><span class="tot">${totalMass.toFixed(1)} g (${(totalMass/1000).toFixed(2)} kg)</span>
+    `;
+  }
+  setView('iso');
+}
+
+function getHit(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(meshes.filter((m) => m.visible), false);
+  if (!hits.length) return null;
+  // In X-Ray mode, click/hover passes through ghosted outer shells to pick internal parts first!
+  if (xrayOn) {
+    const innerHit = hits.find((h) => !xrayIds.has(h.object.userData.partId));
+    if (innerHit) return innerHit.object.userData.partId;
+  }
+  return hits[0].object.userData.partId;
+}
+
+function onHover(e) {
+  const tip = document.getElementById('hover-tip');
+  const pid = getHit(e);
+  if (pid !== hoveredId) {
+    hoveredId = pid;
+    renderer.domElement.style.cursor = pid ? 'pointer' : 'grab';
+  }
+  if (pid) {
+    const p = partsMap.get(pid);
+    const rect = renderer.domElement.getBoundingClientRect();
+    tip.style.display = 'block';
+    tip.style.left = (e.clientX - rect.left + 14) + 'px';
+    tip.style.top = (e.clientY - rect.top + 14) + 'px';
+    const mStr = p.meta.mass_g ? `&nbsp;<span style="color:#7dd3fc">${Number(p.meta.mass_g).toFixed(1)} g</span>` : '';
+    tip.innerHTML = `<b>${p.label}</b>${mStr}`;
+  } else {
+    tip.style.display = 'none';
+  }
+}
+
+function pickAt(e) { const pid = getHit(e); if (pid) selectPart(pid); }
+
+function updateMaterialStates() {
+  partsMap.forEach((p, id) => {
+    const isSel = (id === selectedId);
+    const isGhost = xrayIds.has(id);
+    p.mesh.material.color.copy(p.origColor);
+    p.mesh.material.emissive.setHex(isSel ? 0x164e63 : 0x000000);
+    p.mesh.material.emissiveIntensity = isSel ? 0.85 : 0.0;
+    p.mesh.material.wireframe = wireOn;
+    if (xrayOn && isGhost) {
+      p.mesh.material.transparent = true;
+      p.mesh.material.opacity = isSel ? 0.28 : 0.15;
+      p.mesh.material.depthWrite = false;
+      p.mesh.renderOrder = 10;
+    } else {
+      const op = p.opacity ?? 1.0;
+      p.mesh.material.transparent = op < 1.0;
+      p.mesh.material.opacity = op;
+      p.mesh.material.depthWrite = true;
+      p.mesh.renderOrder = 0;
+    }
+    p.mesh.material.needsUpdate = true;
+  });
+}
+
+function selectPart(id) {
+  selectedId = id;
+  document.querySelectorAll('.part-item').forEach((el) => el.classList.remove('selected'));
+  const el = document.getElementById('tree-' + id);
+  if (el) { el.classList.add('selected'); el.scrollIntoView({ block: 'nearest' }); }
+  updateMaterialStates();
+
+  const p = partsMap.get(id);
+  const feats = (p.meta.features || []).map((f) => `<li>${f}</li>`).join('');
+  document.getElementById('inspector').innerHTML = `
+    <div class="insp-title">${p.label}</div>
+    <div class="insp-sub">${p.meta.subsystem || 'CAD Component'}</div>
+    <div class="kv-grid">
+      <div class="kv-k">Material</div><div class="kv-v">${p.meta.material || 'Unspecified'}</div>
+      <div class="kv-k">Mass</div><div class="kv-v"><b>${Number(p.meta.mass_g || 0).toFixed(1)} g</b></div>
+      <div class="kv-k">Envelope</div><div class="kv-v">${p.bbox[0]} × ${p.bbox[1]} × ${p.bbox[2]} mm</div>
+      <div class="kv-k">Mesh</div><div class="kv-v">${Number(p.tCount || 0).toLocaleString()} triangles</div>
+    </div>
+    <div class="feat-head">Key Engineering Characteristics</div>
+    <ul class="feat-list">${feats || '<li>Auto-extracted CAD geometry.</li>'}</ul>
+    <div class="insp-actions">
+      <button class="btn" onclick="focusPart('${id}')">Focus</button>
+      <button class="btn" onclick="isolatePart('${id}')">Isolate</button>
+      <button class="btn" onclick="togglePartVis('${id}')">${p.visible ? 'Hide' : 'Show'}</button>
+    </div>
+  `;
+}
+
+function togglePartVis(id) {
+  const p = partsMap.get(id);
+  p.visible = !p.visible;
+  p.mesh.visible = p.visible;
+  const el = document.getElementById('tree-' + id);
+  if (el) el.classList.toggle('hidden-part', !p.visible);
+  if (selectedId === id) selectPart(id);
+}
+
+function isolatePart(id) {
+  partsMap.forEach((p, pid) => {
+    p.visible = (pid === id);
+    p.mesh.visible = p.visible;
+    const el = document.getElementById('tree-' + pid);
+    if (el) el.classList.toggle('hidden-part', !p.visible);
+  });
+  focusPart(id);
+  selectPart(id);
+}
+
+function showAll() {
+  partsMap.forEach((p, pid) => {
+    p.visible = true;
+    p.mesh.visible = true;
+    const el = document.getElementById('tree-' + pid);
+    if (el) el.classList.remove('hidden-part');
+  });
+  updateMaterialStates();
+}
+
+function focusPart(id) {
+  const p = partsMap.get(id);
+  const c = new THREE.Vector3(
+    p.center[0] + p.explodeVec[0] * explodeFactor,
+    p.center[1] + p.explodeVec[1] * explodeFactor,
+    p.center[2] + p.explodeVec[2] * explodeFactor
+  );
+  controls.target.copy(c);
+  const span = Math.max(p.bbox[0], p.bbox[1], p.bbox[2], 45);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(c.clone().add(dir.multiplyScalar(span * 1.9)));
+}
+
+function setExplode(val) {
+  explodeFactor = Number(val) / 100.0;
+  document.getElementById('explode-val').textContent = val + '%';
+  partsMap.forEach((p) => {
+    p.mesh.position.set(
+      p.explodeVec[0] * explodeFactor,
+      p.explodeVec[1] * explodeFactor,
+      p.explodeVec[2] * explodeFactor
+    );
+  });
+}
+
+function toggleXray() { xrayOn = !xrayOn; document.getElementById('btn-xray').classList.toggle('active', xrayOn); updateMaterialStates(); }
+function toggleWire() { wireOn = !wireOn; document.getElementById('btn-wire').classList.toggle('active', wireOn); updateMaterialStates(); }
+function toggleRotate() { autoRotate = !autoRotate; controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.6; document.getElementById('btn-rot').classList.toggle('active', autoRotate); }
+
+function setView(mode) {
+  const d = sceneRadius * 2.55;
+  controls.target.copy(sceneCenter);
+  if (mode === 'iso') { showAll(); camera.position.set(sceneCenter.x + d*0.62, sceneCenter.y - d*0.68, sceneCenter.z + d*0.56); }
+  else if (mode === 'front') { showAll(); camera.position.set(sceneCenter.x, sceneCenter.y - 1, sceneCenter.z + d); }
+  else if (mode === 'rear') { showAll(); camera.position.set(sceneCenter.x, sceneCenter.y + 1, sceneCenter.z - d); }
+  else if (mode === 'top') { showAll(); camera.position.set(sceneCenter.x, sceneCenter.y + d, sceneCenter.z + 20); }
+  else if (mode === 'right') { showAll(); camera.position.set(sceneCenter.x + d, sceneCenter.y, sceneCenter.z + 10); }
+  else if (mode === 'internal') {
+    showAll();
+    internalHideIds.forEach((id) => {
+      const p = partsMap.get(id);
+      if (p) { p.visible = false; p.mesh.visible = false; const el = document.getElementById('tree-' + id); if (el) el.classList.add('hidden-part'); }
+    });
+    camera.position.set(sceneCenter.x + d*0.42, sceneCenter.y + d*0.45, sceneCenter.z - d*0.78);
+  }
+}
+
+function resetAll() {
+  xrayOn = false; wireOn = false; autoRotate = false; controls.autoRotate = false;
+  document.getElementById('btn-xray').classList.remove('active');
+  document.getElementById('btn-wire').classList.remove('active');
+  document.getElementById('btn-rot').classList.remove('active');
+  document.getElementById('explode-slider').value = 0;
+  setExplode(0);
+  setView('iso');
+}
+
+function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+
+(async function start() {
+  initThree();
+  const data = await gunzipToJson(MODEL_GZ_B64);
+  buildSceneFromData(data);
+  document.getElementById('loading-overlay').style.display = 'none';
+  animate();
+})();
+</script>
+</body>
+</html>
