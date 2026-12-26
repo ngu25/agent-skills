@@ -6,14 +6,15 @@ A collection of reusable skills for AI coding and engineering agents (such as An
 
 ### [`cad-3d-html-review`](skills/cad-3d-html-review/SKILL.md)
 
-End-to-end **FreeCAD 3D mechanical CAD generation**, automated **3D interference verification (`0.00 mm³`)**, and **standalone Adobe-3D-PDF-style interactive HTML engineering drawing export** directly from `.step` or `.FCStd` models.
+End-to-end **FreeCAD 3D mechanical CAD generation**, automated **3D interference verification (`0.00 mm³`)**, and **standalone Adobe-3D-PDF-style interactive HTML engineering drawing export** with **exact 1:1 unsmoothed STEP B-Rep fidelity** directly from `.step` or `.FCStd` models.
 
-- **Exact-STEP Matte Fidelity (`scripts/tessellate_fcstd.py`)**:
-  - Extracts 1-to-1 unmodified STEP product geometry via FreeCAD headless (`Import.insert`) with **matte Lambertian CAD shading** (no artificial gloss or altered finishes).
-  - Supports both rich custom metadata (`partNotes` / `groups` per `references/manifest_schema.md`) and zero-config automatic part discovery with mass/bounding-box extraction.
-- **Self-Contained 3D HTML Viewer (`scripts/build_3d_html_viewer.py` + `resources/viewer_template.html`)**:
-  - Gzip-compresses binary Float32/Uint32 meshes into a single `.html` file that opens directly in any browser via `file:///` (no local server required).
-  - Features click-to-inspect **Part Characteristics & Callouts**, left **Assembly Tree & BOM mass rollup**, per-part visibility toggles, **X-Ray Housing** (with click-through to internal parts), **Live Explode Slider (`0%–100%`)**, **Wireframe**, **Spin**, and one-click standard views (`Iso`, `Front`, `Rear`, `Internal`, `Top`, `Right`, `Reset`).
+- **Exact-STEP 1:1 Per-Face B-Rep Fidelity (`scripts/tessellate_fcstd.py`)**:
+  - Extracts 1-to-1 unmodified STEP product geometry via FreeCAD headless (`Import.insert`) using **per-B-Rep-face hard-split tessellation** (`0.08 mm` default on CNC housings/plates/engravings, adaptive `0.18–0.45 mm` on dense ECAD/hardware) and outward face-orientation winding — **zero normal smoothing across sharp corners, chamfers, grooves, fins, or engravings**.
+  - Supports both rich custom metadata (`partNotes` / `groups` per `references/manifest_schema.md`) and zero-config automatic part discovery with mass/bounding-box/face-count extraction.
+- **Self-Contained Exact-STEP 3D HTML Viewer (`scripts/build_3d_html_viewer.py` + `resources/viewer_template.html`)**:
+  - Gzip-compresses binary Float32/Uint32 meshes into a single `.html` file that opens directly in any browser via `file:///` (no local server required) and validates zero unreplaced placeholders.
+  - Renders with **pure neutral white matte CAD studio lighting** (`MeshLambertMaterial`, zero artificial gloss or tint) and **crisp B-Rep CAD edge lines (`EdgesGeometry`, 22° threshold, ON by default)** — matching real STEP / FreeCAD Flat Lines output.
+  - Features **Edges**, **STEP Grey**, **Flat Facets**, **Dark BG**, **X-Ray** (with click-through to internal parts), **Wire**, **Spin**, **Live 3D Explode Slider (`0%–100%`)**, click-to-inspect **STEP Entity & Characteristics** (STEP ID, material, mass, envelope, B-Rep face/triangle count), left **Exact STEP Tree & BOM mass rollup**, and one-click standard views (`Iso`, `Front`, `Rear`, `Internal`, `Top`, `Right`, `Reset`).
 
 ### [`schematic-review`](skills/schematic-review/SKILL.md) (`/schematic-review`)
 

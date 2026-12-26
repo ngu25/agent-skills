@@ -1,5 +1,5 @@
 """
-Standalone 3D PDF-Style Interactive HTML Drawing Builder.
+Standalone Exact-STEP 3D PDF-Style Interactive HTML Drawing Builder.
 Gzip-compresses model_data.json (produced by tessellate_fcstd.py) and injects it into
 resources/viewer_template.html to create a single self-contained .html file that opens
 directly in any browser via file:/// with zero local server required.
@@ -9,6 +9,7 @@ Usage:
 """
 
 import os
+import re
 import sys
 import json
 import gzip
@@ -30,9 +31,9 @@ def build_html(model_json_path, out_html_path, template_path=TEMPLATE_PATH):
     with open(template_path, "r", encoding="utf-8") as f:
         tpl = f.read()
 
-    title = html.escape(str(meta.get("title", "3D Engineering Drawing Review")))
+    title = html.escape(str(meta.get("title", "Exact STEP 3D Engineering Drawing Review")))
     subtitle = html.escape(str(meta.get("subtitle", "")))
-    badge = html.escape(str(meta.get("badge", "3D CAD VERIFIED")))
+    badge = html.escape(str(meta.get("badge", "EXACT STEP 1:1")))
     pills_html = "".join(f"<span>{html.escape(str(p))}</span>" for p in meta.get("footerPills", []))
 
     out = (
@@ -43,15 +44,23 @@ def build_html(model_json_path, out_html_path, template_path=TEMPLATE_PATH):
            .replace("__MODEL_GZ_B64__", gz_b64)
     )
 
+    unreplaced = re.findall(r"__[A-Z0-9_]+__", out)
+    if unreplaced:
+        raise RuntimeError(f"Unreplaced template placeholders found: {unreplaced}")
+
     os.makedirs(os.path.dirname(os.path.abspath(out_html_path)), exist_ok=True)
     with open(out_html_path, "w", encoding="utf-8") as f:
         f.write(out)
 
+    parts = meta.get("parts", [])
+    tot_tris = sum(int(p.get("tCount", 0)) for p in parts)
     print(
-        f"Built standalone 3D HTML viewer: {out_html_path}\n"
-        f"  Raw JSON : {len(raw_bytes)/1e6:.2f} MB\n"
-        f"  Gzipped  : {len(gz_bytes)/1e6:.2f} MB\n"
-        f"  HTML Out : {os.path.getsize(out_html_path)/1e6:.2f} MB ({len(meta.get('parts', []))} parts)"
+        f"Built standalone Exact-STEP 3D HTML viewer: {out_html_path}\n"
+        f"  Exact Parts  : {len(parts)} ({tot_tris:,} tris)\n"
+        f"  Raw JSON     : {len(raw_bytes)/1e6:.2f} MB\n"
+        f"  Gzipped      : {len(gz_bytes)/1e6:.2f} MB\n"
+        f"  HTML Out     : {os.path.getsize(out_html_path)/1e6:.2f} MB\n"
+        f"  Placeholders : 0"
     )
 
 

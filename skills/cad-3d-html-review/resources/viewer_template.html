@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>__DOC_TITLE__ — 3D Engineering Drawing Review</title>
+<title>__DOC_TITLE__ — Exact STEP 3D Review</title>
 <style>
   :root {
     --bg: #0f141b;
@@ -17,7 +17,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
-  .app { display: grid; grid-template-rows: 54px 1fr 48px; grid-template-columns: 295px 1fr 335px; width: 100vw; height: 100vh; }
+  .app { display: grid; grid-template-rows: 54px 1fr 48px; grid-template-columns: 310px 1fr 335px; width: 100vw; height: 100vh; }
 
   header {
     grid-column: 1 / 4; background: #111822; border-bottom: 1px solid var(--border);
@@ -33,10 +33,10 @@
   .view-bar { display: flex; gap: 5px; flex-wrap: nowrap; }
   .btn {
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.15s; white-space: nowrap;
+    padding: 5px 9px; border-radius: 6px; font-size: 11.5px; cursor: pointer; transition: 0.15s; white-space: nowrap;
   }
   .btn:hover { border-color: var(--accent); color: #fff; background: #233042; }
-  .btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #7dd3fc; }
+  .btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #7dd3fc; }
 
   .sidebar-left { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
   .sidebar-right { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
@@ -45,17 +45,17 @@
     letter-spacing: 0.8px; color: var(--muted); border-bottom: 1px solid var(--border);
     display: flex; justify-content: space-between; align-items: center;
   }
-  .tree-tools { display: flex; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-  .tree-tools .btn { font-size: 11px; padding: 4px 7px; flex: 1; text-align: center; }
+  .tree-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .tree-tools .btn { font-size: 11px; padding: 4px 5px; text-align: center; }
   .part-list { flex: 1; overflow-y: auto; padding: 6px; }
   .part-item {
-    display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px;
-    cursor: pointer; font-size: 12px; border: 1px solid transparent; margin-bottom: 2px;
+    display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 6px;
+    cursor: pointer; font-size: 11.5px; border: 1px solid transparent; margin-bottom: 2px;
   }
   .part-item:hover { background: var(--panel2); }
   .part-item.selected { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); }
   .part-item.hidden-part { opacity: 0.42; }
-  .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.28); }
   .part-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .part-mass { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .eye-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 3px; }
@@ -66,20 +66,21 @@
   }
   .mass-footer .tot { font-weight: 700; color: #4ade80; font-size: 12px; padding-top: 3px; border-top: 1px solid var(--border); }
 
-  .viewport-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1e2836 0%, #0e131a 100%); }
+  .viewport-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, #edf1f6 0%, #cfd7e2 100%); }
+  .viewport-wrap.dark-bg { background: radial-gradient(circle at 50% 45%, #1e2836 0%, #0e131a 100%); }
   #canvas-host { width: 100%; height: 100%; display: block; }
   #loading-overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(15, 20, 27, 0.92); z-index: 20; gap: 10px; font-size: 14px; color: var(--accent);
+    background: rgba(15, 20, 27, 0.90); z-index: 20; gap: 10px; font-size: 14px; color: var(--accent);
   }
   #hover-tip {
     position: absolute; pointer-events: none; display: none; z-index: 15;
     background: rgba(15, 22, 32, 0.94); border: 1px solid var(--accent); color: #fff;
-    padding: 5px 9px; border-radius: 6px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    padding: 5px 9px; border-radius: 6px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.45);
   }
   .vp-hint {
-    position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: var(--muted);
-    background: rgba(15, 20, 27, 0.72); padding: 4px 9px; border-radius: 5px; pointer-events: none;
+    position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #e2e8f0;
+    background: rgba(15, 20, 27, 0.78); padding: 4px 9px; border-radius: 5px; pointer-events: none;
   }
 
   .inspector-body { flex: 1; overflow-y: auto; padding: 14px; }
@@ -135,34 +136,39 @@
   </header>
 
   <aside class="sidebar-left">
-    <div class="sec-head"><span id="tree-title">Assembly Tree</span><span style="color:#7dd3fc">Click to Inspect</span></div>
+    <div class="sec-head"><span id="tree-title">Exact STEP Tree</span><span style="color:#7dd3fc">1:1 STEP</span></div>
     <div class="tree-tools">
       <button class="btn" onclick="showAll()">Show All</button>
+      <button class="btn active" id="btn-edges" onclick="toggleEdges()">Edges</button>
+      <button class="btn" id="btn-stepgrey" onclick="toggleStepGrey()">STEP Grey</button>
+      <button class="btn" id="btn-flat" onclick="toggleFlat()">Flat Facets</button>
       <button class="btn" id="btn-xray" onclick="toggleXray()">X-Ray</button>
-      <button class="btn" id="btn-wire" onclick="toggleWire()">Wireframe</button>
+      <button class="btn" id="btn-wire" onclick="toggleWire()">Wire</button>
+      <button class="btn" id="btn-bg" onclick="toggleBg()">Dark BG</button>
       <button class="btn" id="btn-rot" onclick="toggleRotate()">Spin</button>
     </div>
     <div class="part-list" id="part-list"></div>
     <div class="mass-footer" id="mass-footer"></div>
   </aside>
 
-  <main class="viewport-wrap">
-    <div id="loading-overlay">Decoding embedded 3D CAD meshes...</div>
+  <main class="viewport-wrap" id="vp-wrap">
+    <div id="loading-overlay">Decoding exact STEP B-Rep meshes...</div>
     <div id="canvas-host"></div>
     <div id="hover-tip"></div>
-    <div class="vp-hint">Left-Drag: Orbit &nbsp;|&nbsp; Right-Drag: Pan &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp; Click Part: Inspect Characteristics</div>
+    <div class="vp-hint">Exact STEP B-Rep (Unsmoothed Corners) &nbsp;|&nbsp; Left-Drag: Orbit &nbsp;|&nbsp; Right-Drag: Pan &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp; Click: Inspect</div>
   </main>
 
   <aside class="sidebar-right">
-    <div class="sec-head"><span>Part Characteristics &amp; Callouts</span></div>
+    <div class="sec-head"><span>STEP Entity &amp; Characteristics</span></div>
     <div class="inspector-body" id="inspector">
       <div class="insp-empty">
-        <p style="margin-bottom:10px;color:#fff;font-weight:600;">Interactive 3D Engineering Drawing</p>
-        <p style="margin-bottom:10px;">Click any component in the 3D model or in the Assembly Tree on the left to highlight it and inspect its material, mass, dimensions, tolerances, and engineering characteristics.</p>
+        <p style="margin-bottom:10px;color:#fff;font-weight:600;">Exact STEP 3D Engineering Drawing</p>
+        <p style="margin-bottom:10px;">Extracted 1:1 from <b id="src-file-label">the STEP assembly</b> with per-B-Rep-face hard-split normals (zero cross-corner smoothing), crisp CAD edges, and neutral matte CAD finish.</p>
         <ul class="feat-list">
-          <li>Drag the <b>Explode</b> slider below to separate stacked layers and inspect internal fitment.</li>
-          <li>Click <b>X-Ray</b> to make outer housings translucent and verify internal clearances.</li>
-          <li>Click <b>Internal</b> to hide outer rear/shell parts for unobstructed PCB &amp; mechanical inspection.</li>
+          <li>Toggle <b>Edges</b> to show/hide sharp B-Rep CAD edges (FreeCAD Flat Lines style).</li>
+          <li>Toggle <b>STEP Grey</b> for uniform raw uncolored STEP matte finish.</li>
+          <li>Toggle <b>Flat Facets</b> for raw per-triangle uninterpolated inspection.</li>
+          <li>Drag <b>Explode</b> or click <b>X-Ray</b> / <b>Internal</b> to inspect clearances.</li>
         </ul>
       </div>
     </div>
@@ -191,7 +197,10 @@ let sceneRadius = 150;
 let xrayIds = new Set();
 let internalHideIds = new Set();
 let selectedId = null, hoveredId = null;
+let edgesOn = true, stepGreyOn = false, flatFacetsOn = false, darkBgOn = false;
 let xrayOn = false, wireOn = false, autoRotate = false, explodeFactor = 0.0;
+
+const STEP_GREY_COLOR = new THREE.Color(0xc8cdd4);
 
 function b64ToUint8(b64) {
   const bin = atob(b64);
@@ -211,7 +220,7 @@ function initThree() {
   const host = document.getElementById('canvas-host');
   scene = new THREE.Scene();
 
-  camera = new THREE.PerspectiveCamera(36, host.clientWidth / host.clientHeight, 0.5, 10000);
+  camera = new THREE.PerspectiveCamera(35, host.clientWidth / host.clientHeight, 0.5, 12000);
   camera.up.set(0, 0, 1);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -224,15 +233,16 @@ function initThree() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
 
-  scene.add(new THREE.AmbientLight(0xd8e4f2, 0.72));
-  const key = new THREE.DirectionalLight(0xffffff, 0.95);
-  key.position.set(260, -220, 340);
+  // Pure neutral white CAD studio lighting (ZERO color tint, ZERO glossy specular!)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc2c8d0, 0.72));
+  const key = new THREE.DirectionalLight(0xffffff, 0.65);
+  key.position.set(320, -280, 420);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0x9ec5fe, 0.55);
-  fill.position.set(-280, 240, 180);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.40);
+  fill.position.set(-320, 260, 220);
   scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffe7c2, 0.45);
-  rim.position.set(0, 220, -320);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.25);
+  rim.position.set(0, 180, -360);
   scene.add(rim);
 
   raycaster = new THREE.Raycaster();
@@ -254,10 +264,18 @@ function initThree() {
 function buildSceneFromData(data) {
   const listEl = document.getElementById('part-list');
   listEl.innerHTML = '';
-  document.getElementById('tree-title').textContent = `Assembly Tree (${data.parts.length} Parts)`;
+  document.getElementById('tree-title').textContent = `Exact STEP Tree (${data.parts.length} Parts)`;
+  const srcEl = document.getElementById('src-file-label');
+  if (srcEl && data.sourceFile) srcEl.textContent = data.sourceFile;
 
   const fullBox = new THREE.Box3();
   let totalMass = 0, alMass = 0;
+  const edgeAngle = Number(data.edgeAngle ?? 22);
+  const matteOnly = (data.matteOriginal !== false);
+  if (data.stepGreyDefault) {
+    stepGreyOn = true;
+    document.getElementById('btn-stepgrey').classList.add('active');
+  }
 
   (data.xrayIds || []).forEach((id) => xrayIds.add(id));
   (data.internalHideIds || []).forEach((id) => internalHideIds.add(id));
@@ -268,11 +286,12 @@ function buildSceneFromData(data) {
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(posBuf), 3));
     geom.setIndex(new THREE.BufferAttribute(new Uint32Array(idxBuf), 1));
+    // Vertices are hard-split per B-Rep face -> planar faces get 100% flat normals,
+    // sharp corners/chamfers NEVER smooth, curved fillets shade smoothly strictly inside each face!
     geom.computeVertexNormals();
     geom.computeBoundingBox();
     fullBox.union(geom.boundingBox);
 
-    const matteOnly = (data.matteOriginal !== false);
     const isMetal = !matteOnly && /al\s*6061|aluminum|stainless|steel|metal|nickel|brass|copper/i.test(p.meta.material || p.id);
     const mat = matteOnly
       ? new THREE.MeshLambertMaterial({
@@ -280,6 +299,9 @@ function buildSceneFromData(data) {
           transparent: (p.opacity ?? 1.0) < 1.0,
           opacity: p.opacity ?? 1.0,
           side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
         })
       : new THREE.MeshStandardMaterial({
           color: new THREE.Color(p.color),
@@ -288,23 +310,36 @@ function buildSceneFromData(data) {
           transparent: (p.opacity ?? 1.0) < 1.0,
           opacity: p.opacity ?? 1.0,
           side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
         });
     const mesh = new THREE.Mesh(geom, mat);
     mesh.userData.partId = p.id;
+
+    let edgeLines = null;
+    if (!p.noEdges) {
+      const eGeom = new THREE.EdgesGeometry(geom, edgeAngle);
+      const eMat = new THREE.LineBasicMaterial({ color: 0x1a222c, transparent: true, opacity: 0.42 });
+      edgeLines = new THREE.LineSegments(eGeom, eMat);
+      edgeLines.raycast = () => {};
+      mesh.add(edgeLines);
+    }
+
     scene.add(mesh);
     meshes.push(mesh);
 
     const massG = Number(p.meta.mass_g || 0);
     totalMass += massG;
-    if (/al\s*6061|aluminum|cnc/i.test(p.meta.material || '') && !/2m801|connector/i.test(p.label)) alMass += massG;
+    if (/al\s*6061|aluminum|cnc/i.test(p.meta.material || '') && !/2m801|d38999|rjftv|connector/i.test(p.label)) alMass += massG;
 
     if (xrayIds.has(p.id) || xrayIds.has(p.label)) { xrayIds.add(p.id); }
     if (internalHideIds.has(p.id) || internalHideIds.has(p.label)) { internalHideIds.add(p.id); }
-    if (!data.xrayIds && /housing|chassis|shell|cover|enclosure|armor/i.test(p.id + ' ' + p.label)) xrayIds.add(p.id);
-    if (!data.internalHideIds && /rear_chassis|armor|back_cover|rear_housing/i.test(p.id + ' ' + p.label)) internalHideIds.add(p.id);
+    if (!data.xrayIds && /housing|chassis|shell|cover|enclosure|armor|tub|frame|plate|radome|guard/i.test(p.id + ' ' + p.label)) xrayIds.add(p.id);
+    if (!data.internalHideIds && /rear_chassis|armor|back_cover|rear_housing|top_plate|radome/i.test(p.id + ' ' + p.label)) internalHideIds.add(p.id);
 
     const explodeVec = Array.isArray(p.explodeVec) ? p.explodeVec : [0, 0, Number(p.explodeZ || 0)];
-    const rec = { ...p, explodeVec, mesh, origColor: new THREE.Color(p.color), visible: true };
+    const rec = { ...p, explodeVec, mesh, edgeLines, origColor: new THREE.Color(p.color), visible: true };
     partsMap.set(p.id, rec);
 
     const item = document.createElement('div');
@@ -312,7 +347,7 @@ function buildSceneFromData(data) {
     item.id = 'tree-' + p.id;
     item.innerHTML = `
       <span class="swatch" style="background:${p.color}"></span>
-      <span class="part-name" title="${p.label}">${p.label}</span>
+      <span class="part-name" title="${p.label} [${p.id}]">${p.label}</span>
       <span class="part-mass">${massG > 0 ? massG.toFixed(1) + 'g' : ''}</span>
       <button class="eye-btn" title="Toggle Visibility" onclick="event.stopPropagation();togglePartVis('${p.id}')">&#128065;</button>
     `;
@@ -320,14 +355,14 @@ function buildSceneFromData(data) {
     listEl.appendChild(item);
   });
 
-  // Safety fallback: if explicit xrayIds/internalHideIds matched no part IDs, auto-detect by label
+  // Safety fallback if explicit xrayIds/internalHideIds matched no part IDs
   const matchedXray = Array.from(partsMap.keys()).filter((id) => xrayIds.has(id));
   if (matchedXray.length === 0) {
-    partsMap.forEach((p, id) => { if (/housing|chassis|shell|armor/i.test(id + ' ' + p.label)) xrayIds.add(id); });
+    partsMap.forEach((p, id) => { if (/housing|chassis|shell|armor|tub|frame|plate/i.test(id + ' ' + p.label)) xrayIds.add(id); });
   }
   const matchedInt = Array.from(partsMap.keys()).filter((id) => internalHideIds.has(id));
   if (matchedInt.length === 0) {
-    partsMap.forEach((p, id) => { if (/rear_conduction_chassis|rear_chassis|armor/i.test(id + ' ' + p.label)) internalHideIds.add(id); });
+    partsMap.forEach((p, id) => { if (/rear_conduction_chassis|rear_chassis|armor|top_plate|radome/i.test(id + ' ' + p.label)) internalHideIds.add(id); });
   }
 
   const sphere = new THREE.Sphere();
@@ -347,6 +382,7 @@ function buildSceneFromData(data) {
       <span class="tot">Total Assembly Mass</span><span class="tot">${totalMass.toFixed(1)} g (${(totalMass/1000).toFixed(2)} kg)</span>
     `;
   }
+  updateMaterialStates();
   setView('iso');
 }
 
@@ -357,7 +393,6 @@ function getHit(e) {
   raycaster.setFromCamera(mouse, camera);
   const hits = raycaster.intersectObjects(meshes.filter((m) => m.visible), false);
   if (!hits.length) return null;
-  // In X-Ray mode, click/hover passes through ghosted outer shells to pick internal parts first!
   if (xrayOn) {
     const innerHit = hits.find((h) => !xrayIds.has(h.object.userData.partId));
     if (innerHit) return innerHit.object.userData.partId;
@@ -391,13 +426,14 @@ function updateMaterialStates() {
   partsMap.forEach((p, id) => {
     const isSel = (id === selectedId);
     const isGhost = xrayIds.has(id);
-    p.mesh.material.color.copy(p.origColor);
+    p.mesh.material.color.copy(stepGreyOn ? STEP_GREY_COLOR : p.origColor);
     p.mesh.material.emissive.setHex(isSel ? 0x164e63 : 0x000000);
-    p.mesh.material.emissiveIntensity = isSel ? 0.85 : 0.0;
+    p.mesh.material.emissiveIntensity = isSel ? 0.65 : 0.0;
     p.mesh.material.wireframe = wireOn;
+    p.mesh.material.flatShading = flatFacetsOn;
     if (xrayOn && isGhost) {
       p.mesh.material.transparent = true;
-      p.mesh.material.opacity = isSel ? 0.28 : 0.15;
+      p.mesh.material.opacity = isSel ? 0.28 : 0.14;
       p.mesh.material.depthWrite = false;
       p.mesh.renderOrder = 10;
     } else {
@@ -408,6 +444,12 @@ function updateMaterialStates() {
       p.mesh.renderOrder = 0;
     }
     p.mesh.material.needsUpdate = true;
+
+    if (p.edgeLines) {
+      p.edgeLines.visible = edgesOn && !wireOn;
+      p.edgeLines.material.opacity = (xrayOn && isGhost) ? 0.10 : (stepGreyOn ? 0.55 : 0.42);
+      p.edgeLines.material.color.setHex(darkBgOn ? 0x0b0f14 : 0x1a222c);
+    }
   });
 }
 
@@ -420,17 +462,19 @@ function selectPart(id) {
 
   const p = partsMap.get(id);
   const feats = (p.meta.features || []).map((f) => `<li>${f}</li>`).join('');
+  const faceStr = p.meta.faces ? ` (${Number(p.meta.faces).toLocaleString()} faces)` : '';
   document.getElementById('inspector').innerHTML = `
     <div class="insp-title">${p.label}</div>
-    <div class="insp-sub">${p.meta.subsystem || 'CAD Component'}</div>
+    <div class="insp-sub">${p.meta.subsystem || 'Exact STEP Product'}</div>
     <div class="kv-grid">
+      <div class="kv-k">STEP ID</div><div class="kv-v" style="word-break:break-all;font-family:monospace;font-size:11px;">${p.id}</div>
       <div class="kv-k">Material</div><div class="kv-v">${p.meta.material || 'Unspecified'}</div>
       <div class="kv-k">Mass</div><div class="kv-v"><b>${Number(p.meta.mass_g || 0).toFixed(1)} g</b></div>
       <div class="kv-k">Envelope</div><div class="kv-v">${p.bbox[0]} × ${p.bbox[1]} × ${p.bbox[2]} mm</div>
-      <div class="kv-k">Mesh</div><div class="kv-v">${Number(p.tCount || 0).toLocaleString()} triangles</div>
+      <div class="kv-k">B-Rep Mesh</div><div class="kv-v">${Number(p.tCount || 0).toLocaleString()} tris${faceStr}</div>
     </div>
-    <div class="feat-head">Key Engineering Characteristics</div>
-    <ul class="feat-list">${feats || '<li>Auto-extracted CAD geometry.</li>'}</ul>
+    <div class="feat-head">Exact STEP Entity Characteristics</div>
+    <ul class="feat-list">${feats || '<li>Exact unmodified STEP B-Rep geometry.</li>'}</ul>
     <div class="insp-actions">
       <button class="btn" onclick="focusPart('${id}')">Focus</button>
       <button class="btn" onclick="isolatePart('${id}')">Isolate</button>
@@ -479,7 +523,7 @@ function focusPart(id) {
   controls.target.copy(c);
   const span = Math.max(p.bbox[0], p.bbox[1], p.bbox[2], 45);
   const dir = camera.position.clone().sub(controls.target).normalize();
-  camera.position.copy(c.clone().add(dir.multiplyScalar(span * 1.9)));
+  camera.position.copy(c.clone().add(dir.multiplyScalar(span * 1.85)));
 }
 
 function setExplode(val) {
@@ -494,9 +538,13 @@ function setExplode(val) {
   });
 }
 
+function toggleEdges() { edgesOn = !edgesOn; document.getElementById('btn-edges').classList.toggle('active', edgesOn); updateMaterialStates(); }
+function toggleStepGrey() { stepGreyOn = !stepGreyOn; document.getElementById('btn-stepgrey').classList.toggle('active', stepGreyOn); updateMaterialStates(); }
+function toggleFlat() { flatFacetsOn = !flatFacetsOn; document.getElementById('btn-flat').classList.toggle('active', flatFacetsOn); updateMaterialStates(); }
+function toggleBg() { darkBgOn = !darkBgOn; document.getElementById('btn-bg').classList.toggle('active', darkBgOn); document.getElementById('vp-wrap').classList.toggle('dark-bg', darkBgOn); updateMaterialStates(); }
 function toggleXray() { xrayOn = !xrayOn; document.getElementById('btn-xray').classList.toggle('active', xrayOn); updateMaterialStates(); }
 function toggleWire() { wireOn = !wireOn; document.getElementById('btn-wire').classList.toggle('active', wireOn); updateMaterialStates(); }
-function toggleRotate() { autoRotate = !autoRotate; controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.6; document.getElementById('btn-rot').classList.toggle('active', autoRotate); }
+function toggleRotate() { autoRotate = !autoRotate; controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.5; document.getElementById('btn-rot').classList.toggle('active', autoRotate); }
 
 function setView(mode) {
   const d = sceneRadius * 2.55;
@@ -512,15 +560,15 @@ function setView(mode) {
       const p = partsMap.get(id);
       if (p) { p.visible = false; p.mesh.visible = false; const el = document.getElementById('tree-' + id); if (el) el.classList.add('hidden-part'); }
     });
-    camera.position.set(sceneCenter.x + d*0.42, sceneCenter.y + d*0.45, sceneCenter.z - d*0.78);
+    camera.position.set(sceneCenter.x + d*0.42, sceneCenter.y - d*0.48, sceneCenter.z + d*0.72);
   }
 }
 
 function resetAll() {
-  xrayOn = false; wireOn = false; autoRotate = false; controls.autoRotate = false;
-  document.getElementById('btn-xray').classList.remove('active');
-  document.getElementById('btn-wire').classList.remove('active');
-  document.getElementById('btn-rot').classList.remove('active');
+  edgesOn = true; stepGreyOn = false; flatFacetsOn = false; xrayOn = false; wireOn = false; autoRotate = false;
+  controls.autoRotate = false;
+  document.getElementById('btn-edges').classList.add('active');
+  ['btn-stepgrey', 'btn-flat', 'btn-xray', 'btn-wire', 'btn-rot'].forEach((id) => document.getElementById(id).classList.remove('active'));
   document.getElementById('explode-slider').value = 0;
   setExplode(0);
   setView('iso');
